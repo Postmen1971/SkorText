@@ -23,6 +23,9 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Tor-Ticker prüfen (GigaBlue)
+        run: python3 tools/sprachen_json.py && python3 tests/test_ticker.py
+
       - name: APK bauen
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 

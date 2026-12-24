@@ -1,7 +1,7 @@
 /* SkorText für Android TV / NVIDIA Shield – Portierung des Enigma2-Plugins */
 (function () {
 "use strict";
-var VERSION = "3.18";
+var VERSION = "3.19";
 
 /* ================= Texte ================= */
 var TXT = {

@@ -394,6 +394,20 @@ def espn_name(n):
 	return fix_name(n)
 
 
+def parse_espn_goals(comp, home_id):
+	"""Torschuetzen aus dem ESPN-Spielstand (gleiche Form wie parse_incidents); beim Eigentor ist "team" die Seite, fuer die es zaehlt."""
+	out = []
+	for x in comp.get("details") or []:
+		if not x.get("scoringPlay") or x.get("shootout"):
+			continue
+		who = (x.get("athletesInvolved") or [{}])[0]
+		mn = ((x.get("clock") or {}).get("displayValue") or u"").replace(u"'", u"")
+		out.append({"side": 1 if (x.get("team") or {}).get("id") == home_id else 2, "min": mn, "sort": (x.get("clock") or {}).get("value") or 0,
+			"type": "og" if x.get("ownGoal") else ("pen" if x.get("penaltyKick") else "goal"), "name": who.get("shortName") or who.get("displayName") or u"?"})
+	out.sort(key=lambda x: x["sort"])
+	return out
+
+
 def parse_espn_event(ev, key):
 	st = (ev.get("status") or {}).get("type") or {}
 	state = {"pre": "pre", "in": "in", "post": "post"}.get(st.get("state"), "pre")
@@ -418,7 +432,8 @@ def parse_espn_event(ev, key):
 	ht, at = home.get("team") or {}, away.get("team") or {}
 	return {"id": "espn%s" % ev.get("id"), "h": espn_name(ht.get("displayName")), "hs_name": ht.get("shortDisplayName") or u"",
 		"a": espn_name(at.get("displayName")), "as_name": at.get("shortDisplayName") or u"", "hs": hs, "as": as_,
-		"state": state, "min": minute, "ts": espn_ts(ev.get("date")), "round": None, "group": u"", "ut": key}
+		"state": state, "min": minute, "ts": espn_ts(ev.get("date")), "round": None, "group": u"", "ut": key,
+		"inc": parse_espn_goals(comp, home.get("id"))}
 
 
 def espn_zone(note):
@@ -1481,6 +1496,7 @@ class DataStore(object):
 		self.t_live = 0
 		self.live_error = None
 		self.goals = []      # [(zeit, event)]
+		self.live_post = []  # gerade beendete Spiele aus der letzten Live-Abfrage (Endstand im Tor-Ticker)
 		self.loading_live = False
 		self.is_on = lambda page: True   # wird vom Plugin gesetzt (Ligen-Auswahl)
 
@@ -1568,9 +1584,14 @@ class DataStore(object):
 			if "404" in str(e) or "410" in str(e):
 				raise
 			out = {}
-			for lg, evs in self.espn_day(time.strftime("%Y%m%d"), only_live=True):
+			post = []
+			for lg, evs in self.espn_day(time.strftime("%Y%m%d")):
 				for pe in evs:
-					out[pe["id"]] = pe
+					if pe["state"] in ("in", "ht"):
+						out[pe["id"]] = pe
+					elif pe["state"] == "post":
+						post.append(pe)
+			self.live_post = post
 			for lg in self.leagues:  # schon geladene Ligen (FuPa/TFF-Ersatz) mit laufenden Spielen
 				for pe in lg.events:
 					if pe["state"] in ("in", "ht"):
@@ -1582,6 +1603,7 @@ class DataStore(object):
 		d = get_url_json("%s/live/soccer/0?MD=1" % BASE)
 		self.live_src = "ls"
 		out = {}
+		post = []
 		for st in d.get("Stages") or []:
 			lg = self.league_of_stage(st.get("Ccd"), st.get("Scd"))
 			if lg is None:
@@ -1590,6 +1612,24 @@ class DataStore(object):
 				pe = parse_event(e, lg.ut)
 				if pe["state"] in ("in", "ht"):
 					out[pe["id"]] = pe
+				elif pe["state"] == "post":
+					post.append(pe)
+		self.live_post = post
+		return out
+
+	def fetch_final(self, evs):
+		"""Blockierend - Endstand von Spielen, die aus der LiveScore-Live-Liste verschwunden sind. Nur wirklich beendete."""
+		out = []
+		for ymd in sorted(set(time.strftime("%Y%m%d", time.localtime(e["ts"] or time.time())) for e in evs)):
+			want = dict((e["id"], e) for e in evs)
+			d = get_url_json("%s/date/soccer/%s/0?MD=1" % (BASE, ymd), timeout=30)
+			for st in d.get("Stages") or []:
+				for x in st.get("Events") or []:
+					old = want.get(x.get("Eid"))
+					if old is not None:
+						pe = parse_event(x, old["ut"])
+						if pe["state"] == "post":
+							out.append(pe)
 		return out
 
 	def fetch_day(self, ymd):

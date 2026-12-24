@@ -25,10 +25,11 @@ from .ardtext import ARD, ARD_COLS
 from .data import get_url_text
 ARD_PAGE = 990   # SkorText-Seite fuer den ARD-Text
 from . import liveonsat
+from . import ticker
 
 PY2 = sys.version_info[0] == 2
 PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
-VERSION = "3.18"
+VERSION = "3.19"
 
 
 def E(s):
@@ -1365,7 +1366,7 @@ class SkorText(Screen):
 		elif t == "rank":
 			subs = self.rank_subpages()
 		elif t == "set":
-			lines = [self.text(u"")]
+			lines = []
 			half = C // 2
 			for i, (key, lbl, opts, info) in enumerate(SETTINGS):
 				sel = i == self.set_sel
@@ -1384,10 +1385,8 @@ class SkorText(Screen):
 			us = self.set_sel > len(SETTINGS) + 1
 			lines.append((COL["sel"] if us else None, [seg(1, half - 2, T("updRow"), "y" if us else "w"),
 				seg(half, half, (u"► " if us else u"  ") + (UPD["msg"] or T("updOpen")), "y" if us else "c")]))
-			lines.append(self.text(u""))
 			inf = SETTINGS[self.set_sel][3] if not (ls or sel or us) else ((T("lselInfo"),) * 2 if ls else ((T("helpInfo"),) * 2 if sel else ((T("updInfo") + u" " + VERSION),) * 2))
 			lines.append(self.text(u" " + tx(inf[0], inf[1], lang), "g"))
-			lines.append(self.text(u""))
 			lines.append(self.text(u" " + T("dlRow") % (DL_CODE, DL_CODE), "y"))
 			while len(lines) < 19:
 				lines.append(self.text(u""))
@@ -1409,6 +1408,8 @@ class SkorText(Screen):
 				act = o[0] == cfg("alarm")
 				lines.append((COL["sel"] if sel else None, [seg(1, C - 2, (u"► " if sel else u"  ") + (u"● " if act else u"○ ") + tx(o[1], o[2], lang),
 					"y" if sel else ("g" if act else "w"))]))
+			dl = [o for o in dict((k, op) for k, _l, op, _i in SETTINGS)["delay"] if o[0] == cfg("delay")][0]
+			lines += [self.text(u""), self.text(u" " + T("tkDelay") % tx(dl[1], dl[2], lang), "d")]
 			while len(lines) < 19:
 				lines.append(self.text(u""))
 			lines.append(self.text(T("tkHint"), "c"))
@@ -2008,26 +2009,77 @@ class SkorText(Screen):
 
 # =====================================================================
 class SkorGoalPopup(Screen):
-	def __init__(self, session):
+	"""Karte unten links: Ueberschrift (Art, Liga, Minute), Spiel(e) mit Stand, darunter Schuetze bzw. Erklaerung."""
+	def __init__(self, session, color, nlines, has_sub):
 		dw = getDesktop(0).size().width()
 		dh = getDesktop(0).size().height()
 		fs = int(dh / 30)
-		w, h = int(dw * 0.56), int(fs * 2.9)
+		self.fs = fs
+		pad = int(fs * 0.9)
+		w = int(dw * 0.56)
+		hh, lh, sh = int(fs * 1.15), int(fs * 1.45), (int(fs * 1.1) if has_sub else 0)
+		h = int(fs * 0.35) * 2 + hh + lh * nlines + sh
 		x, y = int(dw * 0.04), dh - h - int(dh * 0.07)
-		self.skin = ('<screen name="SkorGoalPopup" position="%d,%d" size="%d,%d" flags="wfNoBorder" backgroundColor="#000000">'
-			'<eLabel position="0,0" size="%d,%d" backgroundColor="#ffee33" />'
-			'<widget name="main" position="%d,%d" size="%d,%d" font="SkorMono;%d" foregroundColor="#f4f4f4" backgroundColor="#000000" transparent="1" valign="center" />'
-			'<widget name="sub" position="%d,%d" size="%d,%d" font="SkorMono;%d" foregroundColor="#33f0f0" backgroundColor="#000000" transparent="1" valign="center" />'
-			'</screen>') % (x, y, w, h, int(fs * 0.45), h,
-			int(fs * 0.9), int(fs * 0.2), w - fs, int(fs * 1.4), fs,
-			int(fs * 0.9), int(fs * 1.65), w - fs, int(fs * 1.05), int(fs * 0.75))
+		top = int(fs * 0.35)
+		sk = ['<screen name="SkorGoalPopup" position="%d,%d" size="%d,%d" flags="wfNoBorder" backgroundColor="#0b1016">' % (x, y, w, h),
+			'<eLabel position="0,0" size="%d,%d" backgroundColor="%s" />' % (int(fs * 0.35), h, color),
+			'<widget name="kind" position="%d,%d" size="%d,%d" font="SkorSans;%d" foregroundColor="%s" backgroundColor="#0b1016" transparent="1" valign="center" noWrap="1" />' % (pad, top, w - pad * 2, hh, int(fs * 0.8), color)]
+		for i in range(nlines):
+			sk.append('<widget name="line%d" position="%d,%d" size="%d,%d" font="SkorSans;%d" foregroundColor="#f4f4f4" backgroundColor="#0b1016" transparent="1" valign="center" noWrap="1" />' % (
+				i, pad, top + hh + lh * i, w - pad * 2, lh, int(fs * (1.05 if nlines == 1 else 0.9))))
+		if has_sub:
+			sk.append('<widget name="sub" position="%d,%d" size="%d,%d" font="SkorSans;%d" foregroundColor="#b9c4d2" backgroundColor="#0b1016" transparent="1" valign="center" noWrap="1" />' % (
+				pad, top + hh + lh * nlines, w - pad * 2, sh, int(fs * 0.78)))
+		sk.append('</screen>')
+		self.skin = "".join(sk)
 		Screen.__init__(self, session)
-		self["main"] = Label("")
-		self["sub"] = Label("")
+		self.nlines = nlines
+		self["kind"] = Label("")
+		for i in range(nlines):
+			self["line%d" % i] = Label("")
+		self.has_sub = has_sub
+		if has_sub:
+			self["sub"] = Label("")
 
-	def set(self, main, sub):
-		self["main"].setText(E(main))
-		self["sub"].setText(E(sub))
+	def set(self, kind, lines, sub):
+		self["kind"].setText(E(kind))
+		for i in range(self.nlines):
+			self["line%d" % i].setText(E(lines[i] if i < len(lines) else u""))
+		if self.has_sub:
+			self["sub"].setText(E(sub))
+
+
+GOAL_COLORS = {ticker.GOAL: "#33e36a", ticker.REVOKED: "#ff9f33", ticker.HALF: "#33c4f0", ticker.END: "#33c4f0"}
+MAX_GAMES = 6
+
+
+def notice_texts(n):
+	"""Texte einer Meldung in der eingestellten Sprache: (Ueberschrift, Zeilen, Unterzeile)"""
+	e = n.event
+	uts = set(x["ut"] for x in n.events)
+	lg = STORE.by_ut.get(e["ut"]) if len(uts) == 1 else None
+	head = [T(n.kind)]
+	if lg:
+		head.append(lg.name(cfg("lang")))
+	if n.kind in (ticker.GOAL, ticker.REVOKED) and e["min"]:
+		head.append(min_txt(e["min"]) + (u"'" if e["min"][0].isdigit() else u""))
+	lines = [u"%s  %d:%d  %s" % (dn(x["h"]), x["hs"] or 0, x["as"] or 0, dn(x["a"])) for x in n.events[:MAX_GAMES]]
+	if len(n.events) > MAX_GAMES:
+		lines[-1] = T("andMore") % (len(n.events) - MAX_GAMES + 1)
+	sub = []
+	who = None
+	if n.who:
+		who = n.who[0] + ((u", %s'" % n.who[1]) if n.who[1] else u"") + {"pen": u" (%s)" % T("penalty"), "og": u" (%s)" % T("ownGoal")}.get(n.who[2], u"")
+	if n.kind == ticker.GOAL:
+		if who:
+			sub.append(who)
+	elif n.kind == ticker.REVOKED:
+		team = {"h": e["h"], "a": e["a"]}.get(n.side)
+		sub.append((T("notValid") % dn(team)) if team else T("notValid0"))
+		if who:
+			sub.append(who)
+		sub.append(T("before") % (u"%d:%d" % n.was))
+	return u" · ".join(head), lines, u" · ".join(sub)
 
 
 class Background(object):
@@ -2041,10 +2093,15 @@ class Background(object):
 		self.long_timer = mk_timer(self, self.long_fired)
 		self.poll_timer = mk_timer(self, self.poll)
 		self.hide_timer = mk_timer(self, self.hide_popup)
+		self.wait_timer = mk_timer(self, self.pump)
 		self.popup = None
-		self.seen_until = time.time()
+		self.shown = None          # Meldung, die gerade steht
+		self.queue = []            # Meldungen, die (nach der Verzoegerung) noch kommen
+		self.track = ticker.Tracker()        # LiveScore / ESPN
+		self.track_fupa = ticker.Tracker()   # Amateurliga des Lieblingsvereins
+		self.inc = {}              # Spiel-ID -> Torliste (fuer Schuetze und "welches Tor zaehlt nicht")
+		self.src = None
 		self.busy = False
-		self.fupa_scores = {}
 		self.keylog = 0
 		try:
 			eActionMap.getInstance().bindAction("", -0x7FFFFFFF, self.key_handler)
@@ -2106,6 +2163,7 @@ class Background(object):
 
 	def open_plugin(self):
 		if SkorText.instance is None:
+			self.forget_all()
 			self.hide_popup()
 			self.session.open(SkorText)
 
@@ -2113,7 +2171,8 @@ class Background(object):
 	def poll(self):
 		ref = int(cfg("refresh"))
 		if cfg("alarm") == "off" or SkorText.instance is not None or self.busy:
-			self.seen_until = time.time()
+			# Ticker aus oder SkorText offen: Stand vergessen, sonst kaemen danach alte Tore als neu
+			self.forget_all()
 			self.poll_timer.start(ref * 1000, True)
 			return
 		self.busy = True
@@ -2122,8 +2181,8 @@ class Background(object):
 		def ok(new):
 			self.busy = False
 			try:
+				self.live_update(new)
 				STORE.apply_live(new)
-				self.check_goals()
 			except Exception as e:
 				log("Tor-Ticker: %r" % e)
 			self.poll_fupa()
@@ -2150,17 +2209,8 @@ class Background(object):
 		d = threads.deferToThread(fupa_today, lg)
 
 		def ok(evs):
-			now = time.time()
-			for e in evs:
-				if not (is_fav(e["h"]) or is_fav(e["a"])) or e["hs"] is None:
-					continue
-				old = self.fupa_scores.get(e["id"])
-				self.fupa_scores[e["id"]] = (e["hs"], e["as"])
-				if old is not None and (e["hs"] + e["as"]) > (old[0] + old[1]):
-					e["goal_at"] = now
-					e["goal_by"] = "h" if e["hs"] > old[0] else "a"
-					STORE.goals.append((now, e))
-			self.check_goals()
+			evs = [e for e in evs if is_fav(e["h"]) or is_fav(e["a"])]
+			self.enqueue(self.track_fupa.update(evs))
 
 		def err(f):
 			log("Tor-Ticker FuPa: %r" % f.value)
@@ -2176,26 +2226,121 @@ class Background(object):
 			return is_fav(e["h"]) or is_fav(e["a"])
 		return False
 
-	def check_goals(self):
-		new = [g for g in STORE.goals if g[0] > self.seen_until]
-		self.seen_until = time.time()
-		new = [g for g in new if self.wanted(g[1])]
-		if not new or not self.on_tv():
+	def forget_all(self):
+		self.track.reset()
+		self.track_fupa.reset()
+		self.queue = []
+		self.inc = {}
+		self.wait_timer.stop()
+
+	def live_update(self, new):
+		if STORE.live_src != self.src:
+			# andere Quelle, andere Spiel-Nummern: Stand neu merken
+			self.src = STORE.live_src
+			self.track.reset()
+		evs = [e for e in list(new.values()) + list(STORE.live_post) if self.wanted(e)]
+		for e in evs:
+			if e.get("inc") is not None:
+				e["inc_old"] = self.inc.get(e["id"])
+				self.inc[e["id"]] = e["inc"]
+		gone = self.track.missing(evs) if self.src == "ls" else []
+		self.enqueue(self.track.update(evs))
+		if gone:
+			d = threads.deferToThread(STORE.fetch_final, gone)
+
+			def ok(fin):
+				self.enqueue(self.track.update(fin))
+				for e in fin:
+					self.track.forget(e["id"])
+
+			def err(f):
+				log("Tor-Ticker Endstand: %r" % f.value)
+			d.addCallbacks(ok, err)
+		# Torlisten der laufenden Spiele bereithalten (hoechstens 3 kleine Abfragen je Runde)
+		if self.src == "ls":
+			need = [e for e in evs if e["state"] in ("in", "ht") and (e["hs"] or 0) + (e["as"] or 0) > 0 and not ticker.complete(self.inc.get(e["id"]), e)]
+			for e in need[:3]:
+				self.fetch_inc(e)
+
+	def fetch_inc(self, e, n=None):
+		"""Torliste laden; n = Meldung, die auf den Schuetzen wartet"""
+		d = threads.deferToThread(STORE.details.load, e)
+
+		def ok(lst):
+			old = self.inc.get(e["id"])
+			self.inc[e["id"]] = lst
+			for x in ([n] if n else []) + [q for q in self.queue if q.kind == ticker.GOAL and q.who is None and q.event["id"] == e["id"]]:
+				self.set_who(x, old, lst)
+
+		def err(f):
+			log("Tor-Ticker Schuetze: %r" % f.value)
+		d.addCallbacks(ok, err)
+
+	def set_who(self, n, old, new):
+		if n.kind == ticker.GOAL and ticker.complete(new, n.event):
+			n.who = ticker.scorer(new, n.side)
+		elif n.kind == ticker.REVOKED:
+			n.who = ticker.revoked(old, new, n.side)
+		if n is self.shown and self.popup is not None:
+			self.popup.set(*notice_texts(n))
+
+	def enqueue(self, notices):
+		now = time.time()
+		for n in notices:
+			if n.kind in (ticker.HALF, ticker.END) and cfg("breaks") == "off":
+				continue
+			n.due = now + int(cfg("delay"))
+			self.queue.append(n)
+			e = n.event
+			log("Tor-Ticker: %s %s %s:%s %s (Verzoegerung %s s)" % (n.kind, E(e["h"]), e["hs"], e["as"], E(e["a"]), cfg("delay")))
+			if n.kind in (ticker.GOAL, ticker.REVOKED):
+				if e.get("inc") is not None:
+					self.set_who(n, e.get("inc_old"), e["inc"])
+				elif not str(e["id"]).startswith(("fupa", "espn")):
+					self.fetch_inc(e, n)
+		self.pump()
+
+	def pump(self):
+		"""naechste faellige Meldung zeigen - eine nach der anderen, nur im freien Fernsehbild"""
+		if self.shown is not None or not self.queue:
 			return
-		e = new[-1][1]
-		lg = STORE.by_ut.get(e["ut"])
-		m = min_txt(e["min"]) + (u"'" if e["min"] and e["min"][0].isdigit() else u"")
-		main = u"%s %s  %s %d:%d %s" % (T("goal"), m, e["h"], e["hs"] or 0, e["as"] or 0, e["a"])
-		sub = (lg.name(cfg("lang")) if lg else u"") + u" · " + tx(u"TEXT lang → Details", u"TEXT uzun → Detay", cfg("lang"))
-		if self.popup is None:
-			self.popup = self.session.instantiateDialog(SkorGoalPopup)
-		self.popup.set(main, sub)
+		now = time.time()
+		# Uhr der Box verstellt (z. B. Zeit erst nach dem Start geholt): nichts ewig zurueckhalten
+		self.queue = [q for q in self.queue if q.due <= now + 180]
+		if not self.queue:
+			return
+		n = min(self.queue, key=lambda q: q.due)
+		if n.due > now:
+			self.wait_timer.start(int((n.due - now) * 1000) + 50, True)
+			return
+		if not self.on_tv():
+			# Menue oder Senderliste offen: kurz warten, danach ist die Meldung ueberholt
+			if now - n.due > 30:
+				self.queue.remove(n)
+			self.wait_timer.start(1000, True)
+			return
+		self.queue.remove(n)
+		self.show_notice(n)
+
+	def show_notice(self, n):
+		kind, lines, sub = notice_texts(n)
+		has_sub = n.kind in (ticker.GOAL, ticker.REVOKED)
+		self.popup = self.session.instantiateDialog(SkorGoalPopup, GOAL_COLORS[n.kind], len(lines), has_sub)
+		self.popup.set(kind, lines, sub)
 		self.popup.show()
-		self.hide_timer.start(8000, True)
+		self.shown = n
+		self.hide_timer.start(ticker.show_ms(n), True)
 
 	def hide_popup(self):
-		if self.popup is not None:
-			self.popup.hide()
+		self.hide_timer.stop()
+		p, self.popup, self.shown = self.popup, None, None
+		if p is not None:
+			p.hide()
+			try:
+				self.session.deleteDialog(p)
+			except Exception as e:
+				log("Tor-Fenster: %r" % e)
+		self.pump()
 
 
 BG = None

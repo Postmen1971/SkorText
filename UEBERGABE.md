@@ -1,6 +1,6 @@
 # SkorText – Übergabe für einen neuen Chat
 
-Stand: 22.11.2026 · aktuelle Version **3.18** (Android-App und GigaBlue-Plugin haben dieselbe Nummer)
+Stand: 24.12.2026 · aktuelle Version **3.19** (Android-App und GigaBlue-Plugin haben dieselbe Nummer)
 
 ## 1. Was ist SkorText?
 
@@ -45,13 +45,20 @@ Deutsch und Türkisch stehen wie bisher direkt in `app.js` (TXT) bzw. `texts.py`
 - Nachrichten (600 ff.) bleiben türkisch oder deutsch (Einstellung „Nachrichten“).
 - Neue Sprache: in `sprachen.js` unter `order`, `names` und einem eigenen Block ergänzen – sonst nichts.
 
+## 2c. Tor-Ticker im Fernsehbild (seit 3.19)
+
+- `ticker.py` = reine Logik (was hat sich geändert, Schütze, welches Tor zählt nicht); `Background` + `SkorGoalPopup` in `plugin.py` zeigen die Karte – eine nach der anderen, nur im freien Fernsehbild.
+- Einstellungen (900): „Tor-Ticker im TV“, „Tor-Ticker: Verzögerung“ (0–120 s, für alle Ligen gemeinsam), „Tor-Ticker: Halbzeit + Ende“.
+- Rückfall des Stands wird erst bei der zweiten Abfrage gemeldet. Endstand: LiveScore nimmt beendete Spiele aus der Live-Liste, deshalb Nachfrage über die Tagesliste (`fetch_final`).
+- Test mit nachgebautem Enigma: `python3 tests/test_ticker.py` (läuft auch vor jedem Bau).
+
 ## 3. Seiten
 
 | Seite | Inhalt |
 |---|---|
 | 100 | Übersicht (eine Seite; links DE + Weiteres, rechts TR, Europa, Länderspiele, Ranglisten) |
 | 110 | Mein Verein |
-| 150 | Tor-Ticker (nur GigaBlue) |
+| 150 | Tor-Ticker (nur GigaBlue): Karte im Fernsehbild bei Tor (mit Schütze), aberkanntem Tor, Halbzeit und Endstand |
 | 190 | Bedienung (über Einstellungen erreichbar) |
 | 200–295 | Bundesliga, 2. BL, 3. Liga, Regionalligen (SW, West, Bayern, Nord, Nordost), Oberliga BW, Verbandsliga Württemberg (290), DFB-Pokal (295) |
 | 300–322 | Süper Lig, Türkiye Kupası (305), 1. Lig, 2. Lig Beyaz (320) / Kırmızı (322) |

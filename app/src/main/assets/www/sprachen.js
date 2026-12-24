@@ -246,8 +246,8 @@ var SKOR_SPRACHEN = {
    "tkOn": "ON",
    "tkOff": "OFF",
    "tk1": "When the ticker is on, a small window appears",
-   "tk2": "bottom left while watching TV, only",
-   "tk3": "when a goal is scored. Otherwise the picture stays clear.",
+   "tk2": "bottom left while watching TV: goals with scorer,",
+   "tk3": "disallowed goals, half-time and full time.",
    "tkHint": "▲▼ select · OK = apply + TV picture",
    "tkOffMsg": "Goal ticker off",
    "cNEWSde": "NEWS (GERMAN)",
@@ -368,7 +368,17 @@ var SKOR_SPRACHEN = {
      "CH+ / CH−",
      "next / previous page"
     ]
-   ]
+   ],
+   "revoked": "GOAL DISALLOWED",
+   "half": "HALF-TIME",
+   "end": "FULL TIME",
+   "notValid": "The goal by %s does not count",
+   "notValid0": "A goal does not count",
+   "before": "before %s",
+   "ownGoal": "own goal",
+   "penalty": "penalty",
+   "andMore": "and %d more",
+   "tkDelay": "Delay: %s · change in Settings (900)"
   },
   "tx": {
    "Sprache / Dil": "Language / Sprache",
@@ -457,7 +467,13 @@ var SKOR_SPRACHEN = {
    "Championship (2. Liga)": "Championship",
    "Champions League": "Champions League",
    "Europa League": "Europa League",
-   "Conference League": "Conference League"
+   "Conference League": "Conference League",
+   "Tor-Ticker: Verzögerung": "Goal ticker: delay",
+   "keine": "none",
+   "Dein Bild läuft hinterher? Dann kommt das Tor-Fenster erst nach dem Tor.": "Is your picture behind? Then the window waits for the goal.",
+   "Tor-Ticker: Halbzeit + Ende": "Goal ticker: half-time + end",
+   "Anzeigen": "Show",
+   "Zeigt auch den Stand zur Pause und am Ende.": "Also shows the score at half-time and full time."
   },
   "nations": {
    "Korea Republic": "South Korea",
@@ -694,9 +710,9 @@ var SKOR_SPRACHEN = {
    "ticker": "Alerte but",
    "tkOn": "OUI",
    "tkOff": "NON",
-   "tk1": "Si l'alerte est active, une petite fenêtre",
-   "tk2": "apparaît en bas à gauche pendant la TV,",
-   "tk3": "seulement lors d'un but. Sinon l'image reste libre.",
+   "tk1": "Si l'alerte est active, une petite fenêtre apparaît",
+   "tk2": "en bas à gauche : buts avec buteur, buts refusés,",
+   "tk3": "mi-temps et score final.",
    "tkHint": "▲▼ choisir · OK = valider + image TV",
    "tkOffMsg": "Alerte but désactivée",
    "cNEWSde": "ACTUALITÉS (ALLEMAND)",
@@ -817,7 +833,17 @@ var SKOR_SPRACHEN = {
      "CH+ / CH−",
      "page suivante / précédente"
     ]
-   ]
+   ],
+   "revoked": "BUT REFUSÉ",
+   "half": "MI-TEMPS",
+   "end": "SCORE FINAL",
+   "notValid": "Le but de %s ne compte pas",
+   "notValid0": "Un but ne compte pas",
+   "before": "avant %s",
+   "ownGoal": "c.s.c.",
+   "penalty": "penalty",
+   "andMore": "et %d autres",
+   "tkDelay": "Retard : %s · à modifier dans Réglages (900)"
   },
   "tx": {
    "Sprache / Dil": "Langue / Language",
@@ -906,7 +932,13 @@ var SKOR_SPRACHEN = {
    "Championship (2. Liga)": "Championship",
    "Champions League": "Ligue des champions",
    "Europa League": "Ligue Europa",
-   "Conference League": "Ligue Conférence"
+   "Conference League": "Ligue Conférence",
+   "Tor-Ticker: Verzögerung": "Alerte but : retard",
+   "keine": "aucun",
+   "Dein Bild läuft hinterher? Dann kommt das Tor-Fenster erst nach dem Tor.": "Image en retard ? La fenêtre attend alors le but.",
+   "Tor-Ticker: Halbzeit + Ende": "Alerte but : mi-temps + fin",
+   "Anzeigen": "Afficher",
+   "Zeigt auch den Stand zur Pause und am Ende.": "Affiche aussi le score à la mi-temps et à la fin."
   },
   "nations": {
    "Germany": "Allemagne",
@@ -1219,9 +1251,9 @@ var SKOR_SPRACHEN = {
    "ticker": "Aviso de gol",
    "tkOn": "SÍ",
    "tkOff": "NO",
-   "tk1": "Si el aviso está activo, mientras ves la TV",
-   "tk2": "aparece abajo a la izquierda una ventana pequeña",
-   "tk3": "solo cuando hay un gol. Si no, la imagen queda libre.",
+   "tk1": "Con el aviso activado aparece una ventana pequeña",
+   "tk2": "abajo a la izquierda: goles con goleador, goles",
+   "tk3": "anulados, descanso y resultado final.",
    "tkHint": "▲▼ elegir · OK = aceptar + imagen TV",
    "tkOffMsg": "Aviso de gol desactivado",
    "cNEWSde": "NOTICIAS (ALEMÁN)",
@@ -1342,7 +1374,17 @@ var SKOR_SPRACHEN = {
      "CH+ / CH−",
      "página siguiente / anterior"
     ]
-   ]
+   ],
+   "revoked": "GOL ANULADO",
+   "half": "DESCANSO",
+   "end": "FINAL",
+   "notValid": "El gol de %s no vale",
+   "notValid0": "Un gol no vale",
+   "before": "antes %s",
+   "ownGoal": "en propia",
+   "penalty": "penalti",
+   "andMore": "y %d más",
+   "tkDelay": "Retraso: %s · cambiar en Ajustes (900)"
   },
   "tx": {
    "Sprache / Dil": "Idioma / Language",
@@ -1431,7 +1473,13 @@ var SKOR_SPRACHEN = {
    "Championship (2. Liga)": "Championship",
    "Champions League": "Liga de Campeones",
    "Europa League": "Europa League",
-   "Conference League": "Conference League"
+   "Conference League": "Conference League",
+   "Tor-Ticker: Verzögerung": "Aviso de gol: retraso",
+   "keine": "ninguno",
+   "Dein Bild läuft hinterher? Dann kommt das Tor-Fenster erst nach dem Tor.": "¿Tu imagen va con retraso? Así la ventana espera al gol.",
+   "Tor-Ticker: Halbzeit + Ende": "Aviso de gol: descanso + final",
+   "Anzeigen": "Mostrar",
+   "Zeigt auch den Stand zur Pause und am Ende.": "Muestra también el resultado al descanso y al final."
   },
   "nations": {
    "Germany": "Alemania",
@@ -1732,9 +1780,9 @@ var SKOR_SPRACHEN = {
    "ticker": "Avviso gol",
    "tkOn": "SÌ",
    "tkOff": "NO",
-   "tk1": "Se l'avviso è attivo, guardando la TV appare",
-   "tk2": "in basso a sinistra una piccola finestra",
-   "tk3": "solo quando c'è un gol. Altrimenti l'immagine resta libera.",
+   "tk1": "Con l'avviso attivo appare una piccola finestra",
+   "tk2": "in basso a sinistra: gol con marcatore, gol",
+   "tk3": "annullati, intervallo e risultato finale.",
    "tkHint": "▲▼ scegli · OK = conferma + immagine TV",
    "tkOffMsg": "Avviso gol disattivato",
    "cNEWSde": "NOTIZIE (TEDESCO)",
@@ -1855,7 +1903,17 @@ var SKOR_SPRACHEN = {
      "CH+ / CH−",
      "pagina successiva / precedente"
     ]
-   ]
+   ],
+   "revoked": "GOL ANNULLATO",
+   "half": "INTERVALLO",
+   "end": "FINALE",
+   "notValid": "Il gol di %s non vale",
+   "notValid0": "Un gol non vale",
+   "before": "prima %s",
+   "ownGoal": "autogol",
+   "penalty": "rigore",
+   "andMore": "e altre %d",
+   "tkDelay": "Ritardo: %s · si cambia in Impostazioni (900)"
   },
   "tx": {
    "Sprache / Dil": "Lingua / Language",
@@ -1944,7 +2002,13 @@ var SKOR_SPRACHEN = {
    "Championship (2. Liga)": "Championship",
    "Champions League": "Champions League",
    "Europa League": "Europa League",
-   "Conference League": "Conference League"
+   "Conference League": "Conference League",
+   "Tor-Ticker: Verzögerung": "Avviso gol: ritardo",
+   "keine": "nessuno",
+   "Dein Bild läuft hinterher? Dann kommt das Tor-Fenster erst nach dem Tor.": "La tua immagine è in ritardo? Così la finestra aspetta il gol.",
+   "Tor-Ticker: Halbzeit + Ende": "Avviso gol: intervallo + fine",
+   "Anzeigen": "Mostra",
+   "Zeigt auch den Stand zur Pause und am Ende.": "Mostra anche il risultato all'intervallo e alla fine."
   },
   "nations": {
    "Germany": "Germania",
@@ -2240,9 +2304,9 @@ var SKOR_SPRACHEN = {
    "ticker": "Målvarning",
    "tkOn": "PÅ",
    "tkOff": "AV",
-   "tk1": "När varningen är på visas nere till vänster",
-   "tk2": "under TV-tittandet ett litet fönster,",
-   "tk3": "bara när det blir mål. Annars är bilden fri.",
+   "tk1": "När varningen är på visas ett litet fönster",
+   "tk2": "nere till vänster: mål med målskytt, bortdömda",
+   "tk3": "mål, halvtid och slutresultat.",
    "tkHint": "▲▼ välj · OK = spara + TV-bild",
    "tkOffMsg": "Målvarning av",
    "cNEWSde": "NYHETER (TYSKA)",
@@ -2363,7 +2427,17 @@ var SKOR_SPRACHEN = {
      "CH+ / CH−",
      "nästa / föregående sida"
     ]
-   ]
+   ],
+   "revoked": "MÅLET BORTDÖMT",
+   "half": "HALVTID",
+   "end": "SLUTRESULTAT",
+   "notValid": "Målet av %s räknas inte",
+   "notValid0": "Ett mål räknas inte",
+   "before": "före %s",
+   "ownGoal": "självmål",
+   "penalty": "straff",
+   "andMore": "och %d till",
+   "tkDelay": "Fördröjning: %s · ändras i Inställningar (900)"
   },
   "tx": {
    "Sprache / Dil": "Språk / Language",
@@ -2452,7 +2526,13 @@ var SKOR_SPRACHEN = {
    "Championship (2. Liga)": "Championship",
    "Champions League": "Champions League",
    "Europa League": "Europa League",
-   "Conference League": "Conference League"
+   "Conference League": "Conference League",
+   "Tor-Ticker: Verzögerung": "Målvarning: fördröjning",
+   "keine": "ingen",
+   "Dein Bild läuft hinterher? Dann kommt das Tor-Fenster erst nach dem Tor.": "Ligger din bild efter? Då väntar fönstret på målet.",
+   "Tor-Ticker: Halbzeit + Ende": "Målvarning: halvtid + slut",
+   "Anzeigen": "Visa",
+   "Zeigt auch den Stand zur Pause und am Ende.": "Visar även ställningen i halvtid och vid slut."
   },
   "nations": {
    "Germany": "Tyskland",
@@ -2751,9 +2831,9 @@ var SKOR_SPRACHEN = {
    "ticker": "Målalarm",
    "tkOn": "TIL",
    "tkOff": "FRA",
-   "tk1": "Når alarmen er slået til, vises nederst til venstre",
-   "tk2": "under tv et lille vindue,",
-   "tk3": "kun når der scores. Ellers er billedet frit.",
+   "tk1": "Når alarmen er til, vises et lille vindue",
+   "tk2": "nederst til venstre: mål med målscorer,",
+   "tk3": "annullerede mål, pause og slutresultat.",
    "tkHint": "▲▼ vælg · OK = gem + tv-billede",
    "tkOffMsg": "Målalarm fra",
    "cNEWSde": "NYHEDER (TYSK)",
@@ -2874,7 +2954,17 @@ var SKOR_SPRACHEN = {
      "CH+ / CH−",
      "næste / forrige side"
     ]
-   ]
+   ],
+   "revoked": "MÅL ANNULLERET",
+   "half": "PAUSE",
+   "end": "SLUTRESULTAT",
+   "notValid": "Målet af %s tæller ikke",
+   "notValid0": "Et mål tæller ikke",
+   "before": "før %s",
+   "ownGoal": "selvmål",
+   "penalty": "straffe",
+   "andMore": "og %d mere",
+   "tkDelay": "Forsinkelse: %s · ændres i Indstillinger (900)"
   },
   "tx": {
    "Sprache / Dil": "Sprog / Language",
@@ -2963,7 +3053,13 @@ var SKOR_SPRACHEN = {
    "Championship (2. Liga)": "Championship",
    "Champions League": "Champions League",
    "Europa League": "Europa League",
-   "Conference League": "Conference League"
+   "Conference League": "Conference League",
+   "Tor-Ticker: Verzögerung": "Målalarm: forsinkelse",
+   "keine": "ingen",
+   "Dein Bild läuft hinterher? Dann kommt das Tor-Fenster erst nach dem Tor.": "Er dit billede bagud? Så venter vinduet på målet.",
+   "Tor-Ticker: Halbzeit + Ende": "Målalarm: pause + slut",
+   "Anzeigen": "Vis",
+   "Zeigt auch den Stand zur Pause und am Ende.": "Viser også stillingen ved pausen og til sidst."
   },
   "nations": {
    "Germany": "Tyskland",
@@ -3256,9 +3352,9 @@ var SKOR_SPRACHEN = {
    "ticker": "Målvarsel",
    "tkOn": "PÅ",
    "tkOff": "AV",
-   "tk1": "Når varselet er på, vises nede til venstre",
-   "tk2": "mens du ser på TV et lite vindu,",
-   "tk3": "bare når det blir mål. Ellers er bildet fritt.",
+   "tk1": "Når varselet er på, vises et lite vindu",
+   "tk2": "nederst til venstre: mål med målscorer,",
+   "tk3": "annullerte mål, pause og sluttresultat.",
    "tkHint": "▲▼ velg · OK = lagre + TV-bilde",
    "tkOffMsg": "Målvarsel av",
    "cNEWSde": "NYHETER (TYSK)",
@@ -3379,7 +3475,17 @@ var SKOR_SPRACHEN = {
      "CH+ / CH−",
      "neste / forrige side"
     ]
-   ]
+   ],
+   "revoked": "MÅL ANNULLERT",
+   "half": "PAUSE",
+   "end": "SLUTTRESULTAT",
+   "notValid": "Målet til %s teller ikke",
+   "notValid0": "Et mål teller ikke",
+   "before": "før %s",
+   "ownGoal": "selvmål",
+   "penalty": "straffe",
+   "andMore": "og %d til",
+   "tkDelay": "Forsinkelse: %s · endres i Innstillinger (900)"
   },
   "tx": {
    "Sprache / Dil": "Språk / Language",
@@ -3468,7 +3574,13 @@ var SKOR_SPRACHEN = {
    "Championship (2. Liga)": "Championship",
    "Champions League": "Champions League",
    "Europa League": "Europa League",
-   "Conference League": "Conference League"
+   "Conference League": "Conference League",
+   "Tor-Ticker: Verzögerung": "Målvarsel: forsinkelse",
+   "keine": "ingen",
+   "Dein Bild läuft hinterher? Dann kommt das Tor-Fenster erst nach dem Tor.": "Ligger bildet ditt etter? Da venter vinduet på målet.",
+   "Tor-Ticker: Halbzeit + Ende": "Målvarsel: pause + slutt",
+   "Anzeigen": "Vis",
+   "Zeigt auch den Stand zur Pause und am Ende.": "Viser også stillingen til pause og ved slutt."
   },
   "nations": {
    "Germany": "Tyskland",
